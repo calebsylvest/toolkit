@@ -2,7 +2,7 @@
 
 A small [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) for running a team of file-based agents: one coordinator agent hands tasks to project agents through plain folders, and project agents check their own work with read-only reviewers.
 
-Each plugin is small and does one job. Install only the ones you need.
+Each plugin is small and does one job. Install only the ones you need. One plugin, `seo`, sits outside the agent-team theme: on-page SEO skills for site repos.
 
 ## What's inside
 
@@ -11,6 +11,7 @@ Each plugin is small and does one job. Install only the ones you need.
 | [`agent-onboarding`](plugins/agent-onboarding/) | Everything an agent needs to take tasks from a coordinator: a charter section for `CLAUDE.md` (inbox read oldest first, the outbox report format, filing to `done/`, command rules that never trigger a permission prompt, and how to reach the coordinator directly), a generic `/start-work` session skill, a `/setup-handoff` skill that creates the `.agent/` inbox and outbox, and an optional governance section (three-tier decision rights, written delegations, a Never list, separation of powers, a settings check). |
 | [`coordinator`](plugins/coordinator/) | For the coordinator agent. `/coordinator:briefing` gives the owner one screen, decisions first: every project agent's inbox, done and outbox since the last briefing, task states, stalled tasks, threads whose status can't be told, and the decision queue (at most 5 "Decide now", by deadline). Read-only. Reads Orca's items and waiting agents if you use Orca; works without it. |
 | [`reviewers`](plugins/reviewers/) | Three read-only subagents. `fact-checker` checks every claim a diff adds against primary sources. `editorial-reviewer` checks new prose against your style guide. Both return PASS, FAIL or ESCALATE. `skill-reviewer` (and `/reviewers:review-skill`) vets a third-party skill at a pinned commit before install: its access, how broadly it triggers, and every script, returning INSTALL, INSTALL WITH CHANGES or REJECT. All have a tool allowlist and run only a few named Bash commands. |
+| [`seo`](plugins/seo/) | Three on-page SEO skills for a site repo (Astro, Next.js or Markdown content). `/seo:seo-title-optimization` rewrites titles for search intent and truncation. `/seo:internal-linking` builds the internal link graph and adds body links and callouts from posts that get traffic into key pages. `/seo:unslop-seo` grounds a post's claims, puts the answer in the first 40 words, and strips AI tells, with a check script. Adapted from [Illyism/seo-skills](https://github.com/Illyism/seo-skills) (MIT) at a pinned commit; see the [plugin README](plugins/seo/) for what was removed. |
 
 ```
 toolkit/
@@ -33,13 +34,20 @@ toolkit/
 │   │   └── templates/
 │   │       ├── decision-queue.md        ← the decision format and rules
 │   │       └── coordinator.example.json ← example config
-│   └── reviewers/
+│   ├── reviewers/
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── skills/review-skill/SKILL.md ← /reviewers:review-skill
+│   │   └── agents/
+│   │       ├── fact-checker.md          ← reviewers:fact-checker
+│   │       ├── editorial-reviewer.md    ← reviewers:editorial-reviewer
+│   │       └── skill-reviewer.md        ← reviewers:skill-reviewer
+│   └── seo/
 │       ├── .claude-plugin/plugin.json
-│       ├── skills/review-skill/SKILL.md ← /reviewers:review-skill
-│       └── agents/
-│           ├── fact-checker.md          ← reviewers:fact-checker
-│           ├── editorial-reviewer.md    ← reviewers:editorial-reviewer
-│           └── skill-reviewer.md        ← reviewers:skill-reviewer
+│       ├── skills/
+│       │   ├── seo-title-optimization/  ← /seo:seo-title-optimization
+│       │   ├── internal-linking/        ← /seo:internal-linking (+ 2 Node scripts)
+│       │   └── unslop-seo/              ← /seo:unslop-seo (+ slop_check.py)
+│       └── UPSTREAM-LICENSE.md          ← MIT terms for the adapted skills
 ├── scripts/check_marketplace.py         ← structure check (stdlib Python)
 ├── CANDIDATES.md                        ← ideas not yet built
 ├── CONTRIBUTING.md
@@ -69,6 +77,7 @@ coordinator agent                         project agent (one per repo)
 /plugin install agent-onboarding@toolkit
 /plugin install coordinator@toolkit
 /plugin install reviewers@toolkit
+/plugin install seo@toolkit
 /reload-plugins
 ```
 
@@ -79,6 +88,7 @@ claude plugin marketplace add calebsylvest/toolkit
 claude plugin install agent-onboarding@toolkit --scope project
 claude plugin install coordinator@toolkit --scope project
 claude plugin install reviewers@toolkit --scope project
+claude plugin install seo@toolkit --scope project
 ```
 
 `--scope` is `user` (default: every project on this machine), `project` (recorded in the repo's `.claude/settings.json`, shared with collaborators) or `local` (this repo, just you).
@@ -138,6 +148,8 @@ It creates `.agent/inbox/done/`, `.agent/outbox/` and `.agent/tmp/`, gitignores 
 | `reviewers:fact-checker` | adds or changes a name, number, price, spec, date or factual claim |
 | `reviewers:editorial-reviewer` | adds or rewrites prose |
 ```
+
+**Work on a site's SEO.** In a site repo, run `/seo:seo-title-optimization`, `/seo:internal-linking` or `/seo:unslop-seo`, or ask in plain words ("fix the titles on the case studies"). Each edits files on a branch and reports what changed. See the [plugin README](plugins/seo/).
 
 **Vet a skill before installing it.** `/reviewers:review-skill <source url> [commit] [output path]` reviews it at a pinned commit and saves the report where you say. Install only after reading it.
 

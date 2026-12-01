@@ -1,6 +1,6 @@
 {
   "name": "toolkit",
-  "description": "Small, focused Claude Code plugins for running file-based agent teams: onboarding an agent to a coordinator's inbox and outbox, the coordinator's briefing and decision queue, and read-only reviewer subagents.",
+  "description": "Small, focused Claude Code plugins for running file-based agent teams: onboarding an agent to a coordinator's inbox and outbox, the coordinator's briefing and decision queue, and read-only reviewer subagents. Plus on-page SEO skills for site repos.",
   "owner": {
     "name": "Caleb Sylvest"
   },
@@ -25,6 +25,13 @@
       "description": "Read-only reviewer subagents: fact-checker and editorial-reviewer return PASS, FAIL or ESCALATE on a diff; skill-reviewer vets a third-party skill at a pinned commit before install.",
       "category": "productivity",
       "tags": ["review", "subagents", "writing", "security"]
+    },
+    {
+      "name": "seo",
+      "source": "./plugins/seo",
+      "description": "On-page SEO skills for a site repo: title rewrites, internal linking into key pages, and a grounding and answer-engine pass on posts. Adapted from Illyism/seo-skills (MIT).",
+      "category": "productivity",
+      "tags": ["seo", "content", "writing"]
     }
   ]
 }

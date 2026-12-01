@@ -1,0 +1,10 @@
+{
+  "name": "seo",
+  "version": "0.1.0",
+  "description": "On-page SEO skills for a site repo: rewrite page titles for search intent and truncation, route internal links from posts that get traffic into the pages that matter, and run a grounding, answer-engine structure and AI-tell pass on posts and pages. Adapted from Illyism/seo-skills (MIT).",
+  "author": {
+    "name": "Caleb Sylvest"
+  },
+  "license": "MIT",
+  "keywords": ["seo", "titles", "internal-linking", "content", "writing", "astro"]
+}
