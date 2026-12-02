@@ -18,13 +18,18 @@ Each skill copies its script into the site repo's `scripts/` and runs it there w
 |---|---|---|
 | `skills/internal-linking/scripts/internal-link-graph.mjs` | internal-linking | Reads `app/`, `pages/`, `content/`, `src/` and `components/` and prints the link graph as JSON (or writes it with `--out=<file>`). Layouts, nav, header and footer files count as sitewide, not contextual. Flags: `--site=`, `--money=`, `--out=`. |
 | `skills/internal-linking/scripts/money-link-position.mjs` | internal-linking | For each post, where the first link to a key page sits in the body. PASS if in the upper 40%. Exits non-zero on any FAIL. |
-| `skills/unslop-seo/scripts/slop_check.py` | unslop-seo | Prints every line that hits rows 1-8, 10, 14, 17, 18 and part of 19 of the slop table, skipping fenced code. Exits non-zero on any hit. |
+| `skills/unslop-seo/scripts/slop_check.py` | unslop-seo | Prints every line that hits rows 1-8, 10, 14, 17, 18 and part of 19 of the slop table, skipping fenced code. Exits non-zero on any hit. `--allow=<rule>[,<rule>]` permits rules the project's house style keeps (e.g. `--allow=curly-quotes,em-dash`); `--list-rules` and `--help` list the rule slugs. |
 
 All three only read files, except `--out=`, which writes the one file you name.
 
 ## Next to other writing skills
 
 `unslop-seo` overlaps a general writing-cleanup skill (one that strips AI tells from any prose) in its phase 3. What it adds is specific to web pages: grounding claims in the site's own pages, the answer-engine structure in phase 2, and a mechanical check. If the site has a house style or voice guide, that wins where it conflicts with the slop table.
+
+## Changelog
+
+- **0.1.1:** `slop_check.py` takes `--allow=<rule>[,<rule>]` (named rules such as `curly-quotes` and `em-dash`, or any rule by slug; see `--list-rules`) so a project whose house style keeps curly quotes or the occasional em dash can pass the check. Default output and exit codes are unchanged. `unslop-seo` says the quote and dash rows yield to house style and to run the script with the matching `--allow` flags.
+- **0.1.0:** first release: `seo-title-optimization`, `internal-linking` and `unslop-seo`.
 
 ## Source and attribution
 
@@ -64,7 +69,7 @@ Upstream declares MIT in its `plugin.json` and README; the repository has no LIC
 
 - Removed the closing plug for an AI-visibility tracking service and its MCP endpoint, the one tool dependency.
 - Removed a product link in the worked example; InvoiceKit and DeployFast are marked as illustrative names.
-- Replaced the inline `python3` heredoc with `scripts/slop_check.py` (same pattern, runs as a plain script).
+- Replaced the inline `python3` heredoc with `scripts/slop_check.py` (same pattern, runs as a plain script). Since 0.1.1 the pattern is split into named rules so `--allow` can skip the ones a house style permits.
 - Grounding points at the site's own pages and fact files instead of a brand fact file; target-file lists include Astro paths; the site's own house style wins where it conflicts.
 
 **Toolkit packaging (this plugin)**

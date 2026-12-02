@@ -2,7 +2,7 @@
 name: unslop-seo
 description: Run an in-place editorial de-slopping and answer-engine structure pass across MDX or Markdown posts, landing pages and documentation. Use when cleaning up AI-generated drafts, grounding vague copy in real facts, structuring headings and opening paragraphs so ChatGPT, Perplexity and Google AI Overviews can quote them, or removing AI tells like em dashes and puffery.
 metadata:
-  version: 1.0.0-toolkit.1
+  version: 1.0.0-toolkit.2
   adapted_from: Illyism/seo-skills@88b0052 (plugin 1.3.0), content/unslop-seo, by Ilias Ism (Illyism). MIT as declared in the repo's plugin.json and README (the repo has no LICENSE file).
   adapted: 2026-12-01 for small portfolio and content sites (toolkit seo plugin)
 ---
@@ -34,7 +34,7 @@ Phase 2: Is the page built for featured snippets and answer-engine chunking?
 ├── Long-form (1,200+ words): 5 or more `<h2>`?
 └── Comparison items: same self-contained block each (verdict, best for, trade-offs, price)?
 Phase 3: Does any line hit the 20-point slop table?
-├── Rewrite until the check script below prints 0 hits
+├── Rewrite until the check script below prints 0 hits (with `--allow` for rules the house style permits)
 └── Then read the file once for rows 9, 11-13, 15, 16, 19, 20 (the script cannot see them)
 ```
 
@@ -85,11 +85,11 @@ When a page compares products or options, give every item the identical block. A
 
 ## Phase 3: 20-point slop table
 
-Fix every instance in the file.
+Fix every instance in the file, except where the project's house style says otherwise (see the note after the table).
 
 | # | Pattern | Rule and why |
 | --- | --- | --- |
-| 1 | **Em dashes (U+2014) and en dashes (U+2013)** | Zero in the file. Use a period, comma or colon. They are the most frequent LLM punctuation tell; spaced hyphens (` - `) as a substitute read the same way. Number ranges use a plain hyphen (`3-5`). |
+| 1 | **Em dashes (U+2014) and en dashes (U+2013)** | Zero in the file. Use a period, comma or colon. They are the most frequent LLM punctuation tell; spaced hyphens (` - `) as a substitute read the same way. Number ranges use a plain hyphen (`3-5`). Yields to a house style that allows the occasional em dash. |
 | 2 | **`"Not just X, but Y"` / `"It's not X, it's Y"`** | Delete the negative frame and state Y. The contrast frame is filler rhetoric. |
 | 3 | **AI vocabulary** | Cut `delve`, `pivotal`, `tapestry`, `landscape`, `testament`, `underscore`, `foster`, `garner`, `interplay`, `intricate`, `crucial`, `vibrant`, `enduring`, `showcase`, `additionally`, `moreover`, `furthermore`. Use the plain word or nothing. |
 | 4 | **Abstract metaphor nouns** | `substrate` -> `base`, `vector` -> `method`, `locus` -> `spot`, `nexus` -> `center`, `surface` -> `API`/`page`, `bedrock` -> `foundation`, `paradigm` -> `model`, `north star` -> `goal`, `flywheel` -> `loop`. Concrete nouns stop pseudo-technical fog. |
@@ -105,12 +105,12 @@ Fix every instance in the file.
 | 14 | **False ranges** | Cut `"from startups to Fortune 500"` when X and Y are not on a real scale. Name the items. |
 | 15 | **Colon splices** | Colons introduce a list, code block or example only. Two independent sentences get a period. |
 | 16 | **Title Case and emoji headings** | Sentence case on `<h2>`/`<h3>`; strip decorative emoji from headings and bullets. |
-| 17 | **Curly quotes (U+201C, U+201D, U+2018, U+2019)** | Straight ASCII quotes, so MDX and code samples compile and copy cleanly. |
+| 17 | **Curly quotes (U+201C, U+201D, U+2018, U+2019)** | Straight ASCII quotes, so MDX and code samples compile and copy cleanly. Yields to a house style that keeps curly quotes in prose (code samples stay straight). |
 | 18 | **Chatbot artifacts** | Cut `"In this article, we'll explore"`, `"Let's dive in!"`, `"I hope this helps"`, `"As we have seen"`. |
 | 19 | **Formulaic transitions** | Cut `"Despite these challenges, X continues to..."` and `"While X has its pros and cons..."`. State the trade-off. |
 | 20 | **Flat cadence** | Split any sentence over 30 words. Alternate short 6-word lines with 15-20 word explanations so the rhythm reads like a practitioner. |
 
-If the site has its own house style (a voice guide, `DESIGN.md` or a writing checklist), it wins where it conflicts with this table.
+If the site has its own house style (a voice guide, `WRITING.md`, `DESIGN.md` or a writing checklist), it wins where it conflicts with this table. The punctuation rows yield first: if the house style keeps curly quotes, row 17 doesn't apply; if it allows the occasional em dash, row 1 drops to "use them sparingly" for em dashes (en dashes and spaced hyphens still go unless the house style allows them too). Don't convert quotes or dashes the house style asks for, and run the check script with the matching `--allow` flags (below).
 
 ## Check script (run before and after)
 
@@ -119,6 +119,24 @@ Copy `${CLAUDE_PLUGIN_ROOT}/skills/unslop-seo/scripts/slop_check.py` into the re
 ```bash
 python3 scripts/slop_check.py src/content/blog/my-post.mdx
 ```
+
+### House style: `--allow`
+
+Before the first run, check the project for a house style (a voice guide, `WRITING.md`, a writing checklist). Where it differs from the slop table, pass the matching rules to `--allow` so the script stops flagging them:
+
+```bash
+python3 scripts/slop_check.py --allow=curly-quotes,em-dash src/content/blog/my-post.mdx
+```
+
+| House style says | Flag |
+| --- | --- |
+| Keep curly (typographic) quotes | `--allow=curly-quotes` |
+| The occasional em dash is fine | `--allow=em-dash` |
+| Both | `--allow=curly-quotes,em-dash` |
+
+An allowed rule never fails the check. Lines that hit only allowed rules print with an `[allowed: <rule>]` tag and don't count toward the hits; a line that also hits another rule still counts. Any rule can be allowed by its slug (`en-dash`, `spaced-hyphen`, `puffery` and so on); `python3 scripts/slop_check.py --list-rules` prints them all. With no `--allow` the script behaves as before.
+
+The script only finds patterns; it doesn't decide style. If the project's house style keeps something the script flags and you forgot the flag, leave the text alone and rerun with `--allow`. Don't convert curly quotes or remove em dashes to silence the script when the house style asks for them. "Occasional" is still the house style's call: allowing `em-dash` doesn't mean every sentence gets one, so read the allowed lines once.
 
 0 hits is required, not sufficient. The script covers rows 1-8, 10, 14, 17, 18 and part of 19. Passive voice, restated labels, padded triplets, synonym cycling, colon splices, Title Case and cadence need the read-through in the decision tree. A file can pass the regex with every sentence still generic.
 
@@ -132,5 +150,5 @@ Edit the files on disk. Never paste a full rewritten draft into chat instead of 
 - **First 40 words:** now lead with `[direct answer + metric/link]`.
 - **Headings (`X` H2s):** `N` converted to sentence case; added `## [reader question?]`.
 - **Grounding:** replaced `N` vague claims (`[example]`, `[example]`); open `[NEEDS FACT]` markers: `N`.
-- **Slop:** removed `X` dashes, `Y` AI-vocabulary terms, `Z` passive or filler clauses. Check script: 0 hits.
+- **Slop:** removed `X` dashes, `Y` AI-vocabulary terms, `Z` passive or filler clauses. Check script: 0 hits (`--allow=<rules>` per house style, if any).
 ```
