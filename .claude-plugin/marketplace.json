@@ -1,6 +1,6 @@
 {
   "name": "toolkit",
-  "description": "Small, focused Claude Code plugins for running file-based agent teams: onboarding an agent to a coordinator's inbox and outbox, the coordinator's briefing and decision queue, and read-only reviewer subagents. Plus on-page SEO skills for site repos.",
+  "description": "Small, focused Claude Code plugins for running file-based agent teams: onboarding an agent to a coordinator's inbox and outbox, the coordinator's briefing and decision queue, and read-only reviewer subagents. Plus on-page SEO skills for site repos and a public-sources business assessment.",
   "owner": {
     "name": "Caleb Sylvest"
   },
@@ -32,6 +32,13 @@
       "description": "On-page SEO skills for a site repo: title rewrites, internal linking into key pages, and a grounding and answer-engine pass on posts. Adapted from Illyism/seo-skills (MIT).",
       "category": "productivity",
       "tags": ["seo", "content", "writing"]
+    },
+    {
+      "name": "business-assessment",
+      "source": "./plugins/business-assessment",
+      "description": "Assess a small business from public sources (website, search, reviews, offer, competitors, local market, visible tools), score it on a 1-5 level scale, and write a report with ranked ideas, proposal inputs and client-call questions.",
+      "category": "productivity",
+      "tags": ["assessment", "audit", "seo", "proposals", "small-business"]
     }
   ]
 }

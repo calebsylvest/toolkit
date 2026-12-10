@@ -2,7 +2,7 @@
 
 A small [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) for running a team of file-based agents: one coordinator agent hands tasks to project agents through plain folders, and project agents check their own work with read-only reviewers.
 
-Each plugin is small and does one job. Install only the ones you need. One plugin, `seo`, sits outside the agent-team theme: on-page SEO skills for site repos.
+Each plugin is small and does one job. Install only the ones you need. Two plugins sit outside the agent-team theme: `seo` (on-page SEO skills for site repos) and `business-assessment` (size up a small business from public sources).
 
 ## What's inside
 
@@ -12,6 +12,7 @@ Each plugin is small and does one job. Install only the ones you need. One plugi
 | [`coordinator`](plugins/coordinator/) | For the coordinator agent. `/coordinator:briefing` gives the owner one screen, decisions first: every project agent's inbox, done and outbox since the last briefing, task states, stalled tasks, threads whose status can't be told, and the decision queue (at most 5 "Decide now", by deadline). Read-only. Reads Orca's items and waiting agents if you use Orca; works without it. |
 | [`reviewers`](plugins/reviewers/) | Three read-only subagents. `fact-checker` checks every claim a diff adds against primary sources. `editorial-reviewer` checks new prose against your style guide. Both return PASS, FAIL or ESCALATE. `skill-reviewer` (and `/reviewers:review-skill`) vets a third-party skill at a pinned commit before install: its access, how broadly it triggers, and every script, returning INSTALL, INSTALL WITH CHANGES or REJECT. All have a tool allowlist and run only a few named Bash commands. |
 | [`seo`](plugins/seo/) | Three on-page SEO skills for a site repo (Astro, Next.js or Markdown content). `/seo:seo-title-optimization` rewrites titles for search intent and truncation. `/seo:internal-linking` builds the internal link graph and adds body links and callouts from posts that get traffic into key pages. `/seo:unslop-seo` grounds a post's claims, puts the answer in the first 40 words, and strips AI tells, with a check script. Adapted from [Illyism/seo-skills](https://github.com/Illyism/seo-skills) (MIT) at a pinned commit; see the [plugin README](plugins/seo/) for what was removed. |
+| [`business-assessment`](plugins/business-assessment/) | `/business-assessment:assess <url>` sizes up a small business from public sources only: the site (speed, SEO, mobile, accessibility basics, conversion paths, tech stack), reviews and Business Profile, offer, competitors, local market and visible tools. Scores seven areas on a 1–5 level scale and writes a Markdown (optionally HTML) report with findings, gaps, ideas ranked by impact and effort, quick wins, proposal inputs and client-call questions. A playbook, rubric, report template and follow-on templates (brief, facts file, options, call sheet, proposal, workflow map) live in `templates/`. Never contacts the business or submits forms. |
 
 ```
 toolkit/
@@ -41,13 +42,18 @@ toolkit/
 │   │       ├── fact-checker.md          ← reviewers:fact-checker
 │   │       ├── editorial-reviewer.md    ← reviewers:editorial-reviewer
 │   │       └── skill-reviewer.md        ← reviewers:skill-reviewer
-│   └── seo/
+│   ├── seo/
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── skills/
+│   │   │   ├── seo-title-optimization/  ← /seo:seo-title-optimization
+│   │   │   ├── internal-linking/        ← /seo:internal-linking (+ 2 Node scripts)
+│   │   │   └── unslop-seo/              ← /seo:unslop-seo (+ slop_check.py)
+│   │   └── UPSTREAM-LICENSE.md          ← MIT terms for the adapted skills
+│   └── business-assessment/
 │       ├── .claude-plugin/plugin.json
-│       ├── skills/
-│       │   ├── seo-title-optimization/  ← /seo:seo-title-optimization
-│       │   ├── internal-linking/        ← /seo:internal-linking (+ 2 Node scripts)
-│       │   └── unslop-seo/              ← /seo:unslop-seo (+ slop_check.py)
-│       └── UPSTREAM-LICENSE.md          ← MIT terms for the adapted skills
+│       ├── skills/assess/SKILL.md       ← /business-assessment:assess
+│       ├── templates/                   ← playbook, rubric, report, follow-ons, workflow map
+│       └── scripts/                     ← site scan, browser check, PageSpeed, report to HTML
 ├── scripts/check_marketplace.py         ← structure check (stdlib Python)
 ├── CANDIDATES.md                        ← ideas not yet built
 ├── CONTRIBUTING.md
@@ -78,6 +84,7 @@ coordinator agent                         project agent (one per repo)
 /plugin install coordinator@toolkit
 /plugin install reviewers@toolkit
 /plugin install seo@toolkit
+/plugin install business-assessment@toolkit
 /reload-plugins
 ```
 
@@ -89,6 +96,7 @@ claude plugin install agent-onboarding@toolkit --scope project
 claude plugin install coordinator@toolkit --scope project
 claude plugin install reviewers@toolkit --scope project
 claude plugin install seo@toolkit --scope project
+claude plugin install business-assessment@toolkit --scope project
 ```
 
 `--scope` is `user` (default: every project on this machine), `project` (recorded in the repo's `.claude/settings.json`, shared with collaborators) or `local` (this repo, just you).
@@ -150,6 +158,8 @@ It creates `.agent/inbox/done/`, `.agent/outbox/` and `.agent/tmp/`, gitignores 
 ```
 
 **Work on a site's SEO.** In a site repo, run `/seo:seo-title-optimization`, `/seo:internal-linking` or `/seo:unslop-seo`, or ask in plain words ("fix the titles on the case studies"). Each edits files on a branch and reports what changed. See the [plugin README](plugins/seo/).
+
+**Assess a business before a call or proposal.** `/business-assessment:assess <url> [output folder] [--html]` works from public sources only and writes a report with levels, ranked ideas, quick wins and questions for the call. Keep the report somewhere private: it names a real business. See the [plugin README](plugins/business-assessment/).
 
 **Vet a skill before installing it.** `/reviewers:review-skill <source url> [commit] [output path]` reviews it at a pinned commit and saves the report where you say. Install only after reading it.
 

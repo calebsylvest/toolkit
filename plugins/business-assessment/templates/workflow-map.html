@@ -1,0 +1,65 @@
+<!doctype html>
+<!--
+Workflow map template (business-assessment plugin). Copy, edit the two <ol> lists, open in a browser.
+Each <li> is a step: <b> is who or what, <span> is what happens. Add class="drop" to a step where leads or work get lost,
+class="new" to a step an option adds or changes. Keep each map to 8 steps or fewer.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow map</title>
+<style>
+  :root { --bg: #fbfaf7; --ink: #1d1d1b; --muted: #6b6a66; --line: #d9d6cf; --card: #ffffff; --drop: #b3261e; --new: #1f6f43; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --ink: #ecebe7; --muted: #a3a19b; --line: #3a3936; --card: #201f1d; --drop: #f2867f; --new: #7fd1a3; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1rem; margin: 32px 0 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  p.note { color: var(--muted); margin: 0; }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 28px 0; counter-reset: step; }
+  li { counter-increment: step; position: relative; flex: 0 0 auto; width: 170px; margin-right: 32px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  li::before { content: counter(step); position: absolute; top: -10px; left: 10px; font-size: .75rem; background: var(--bg); padding: 0 6px; color: var(--muted); }
+  li:not(:last-child)::after { content: "→"; position: absolute; right: -26px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  li b { display: block; font-size: .8rem; color: var(--muted); font-weight: 600; }
+  li span { display: block; font-size: .95rem; }
+  li.drop { border-color: var(--drop); }
+  li.drop b::after { content: " · drop-off"; color: var(--drop); }
+  li.new { border-color: var(--new); border-style: dashed; }
+  li.new b::after { content: " · new"; color: var(--new); }
+  .legend { margin-top: 32px; font-size: .9rem; color: var(--muted); }
+  @media (max-width: 520px) { ol { flex-direction: column; } li { width: 100%; margin-right: 0; } li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -24px; transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>&lt;business&gt;: how a customer becomes a job</h1>
+  <p class="note">Today, as seen from outside and on the call; after, with the recommended option.</p>
+
+  <h2>Today</h2>
+  <ol>
+    <li><b>Customer</b><span>Searches "&lt;service&gt; &lt;city&gt;"</span></li>
+    <li><b>Website</b><span>Lands on the home page</span></li>
+    <li class="drop"><b>Website</b><span>Looks for a price or proof, finds none</span></li>
+    <li><b>Customer</b><span>Opens the contact form</span></li>
+    <li class="drop"><b>Owner</b><span>Sees the email hours later</span></li>
+    <li><b>Owner</b><span>Calls back, books a visit</span></li>
+  </ol>
+
+  <h2>After</h2>
+  <ol>
+    <li><b>Customer</b><span>Searches "&lt;service&gt; &lt;city&gt;"</span></li>
+    <li class="new"><b>Business Profile</b><span>Shows in the map pack with reviews</span></li>
+    <li><b>Website</b><span>Sees offer, area and proof on the first screen</span></li>
+    <li><b>Customer</b><span>Sends a short form</span></li>
+    <li class="new"><b>Auto-reply</b><span>Confirms and sets a call-back time</span></li>
+    <li><b>Owner</b><span>Calls back the same day, books a visit</span></li>
+  </ol>
+
+  <p class="legend">Red border: where leads or work get lost. Dashed green: a step the option adds or changes.</p>
+</main>
+</body>
+</html>
