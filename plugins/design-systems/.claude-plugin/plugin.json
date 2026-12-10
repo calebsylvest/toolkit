@@ -1,0 +1,10 @@
+{
+  "name": "design-systems",
+  "version": "0.1.0",
+  "description": "Score a design system on ten levels, from a written brand reference to agent-ready and measured, from evidence in a codebase or a Figma file, and say what the next level needs.",
+  "author": {
+    "name": "Caleb Sylvest"
+  },
+  "license": "MIT",
+  "keywords": ["design-system", "design-tokens", "maturity", "figma", "code-connect", "agents", "audit"]
+}
