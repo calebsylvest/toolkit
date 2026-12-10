@@ -1,0 +1,6 @@
+{
+  "name": "business-assessment",
+  "version": "0.1.0",
+  "description": "Assess a small business from public sources (website, search, reviews, offer, competitors, local market, visible tools) and turn findings into ranked opportunities, proposal inputs and client-call questions.",
+  "license": "MIT"
+}
