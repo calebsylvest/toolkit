@@ -25,6 +25,7 @@ Every run, attended or not, must go without a permission prompt. The permission 
 - **Scratch files go in `<scratch-dir>`** (gitignored), never `/tmp`. Write long message, PR and comment bodies there with Write and pass them by file (`--body-file`).
 - **No polling.** Check a deploy or a job once; if it isn't done, note "verify on next run".
 - If a step needs a command the allowlist doesn't cover, don't add a rule yourself: settings belong to <owner>. Put the command and the proposed rule under "Needs <owner>" in your report.
+- **Never install skills from skills.sh or other community skill directories.** If a third-party skill looks useful, write our own version instead. Exceptions: Compound Engineering, the official Anthropic marketplace and this toolkit.
 
 ## <coordinator> tasks
 
